@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}{{ place.name }} — Городской гид{% endblock %}
+
+{% block content %}
+<div class="breadcrumbs">
+    <a href="/">Главная</a> / <a href="/places?city={{ place.city }}">{{ place.city }}</a> / {{ place.name }}
+</div>
+
+<section class="place-header">
+    <p class="label">{{ place.category }} · {{ place.city }}</p>
+    <h1>{{ place.name }}</h1>
+    <p class="lead">
+        Рейтинг {{ "%.1f"|format(place.rating) }} по {{ place.reviews_count }} отзывам.
+        Среднее время визита — {{ place.avg_visit_minutes }} минут.
+    </p>
+
+    <div class="place-buttons">
+        {% if place.place_id in plan_ids %}
+            <a href="/plan" class="button">Уже в плане</a>
+        {% else %}
+            <form action="/plan/add/{{ place.place_id }}" method="post">
+                <button type="submit" class="button">Добавить в план</button>
+            </form>
+        {% endif %}
+        <a href="/places?city={{ place.city }}" class="button button-light">Другие места города</a>
+    </div>
+</section>
+
+<section class="facts">
+    <div class="fact">
+        <span>Стоимость билета</span>
+        <strong>{% if place.price_rub == 0 %}Бесплатно{% else %}{{ place.price_rub }} ₽{% endif %}</strong>
+    </div>
+    <div class="fact">
+        <span>Часы работы</span>
+        <strong class="fact-text">{{ place.working_hours }}</strong>
+    </div>
+    <div class="fact">
+        <span>Рейтинг</span>
+        <strong>{{ "%.1f"|format(place.rating) }}</strong>
+    </div>
+    <div class="fact">
+        <span>Отзывы</span>
+        <strong>{{ place.reviews_count }}</strong>
+    </div>
+    <div class="fact">
+        <span>Средний визит</span>
+        <strong>{{ place.avg_visit_minutes }} мин</strong>
+    </div>
+    <div class="fact">
+        <span>Онлайн-билет</span>
+        <strong>{% if place.has_online_tickets %}Да{% else %}Нет{% endif %}</strong>
+    </div>
+</section>
+
+<section class="detail-layout">
+    <div class="text-box">
+        <h2>Описание</h2>
+        <p>
+            {{ place.name }} — это объект категории «{{ place.category }}» в городе {{ place.city }}.
+            Его рейтинг составляет {{ "%.1f"|format(place.rating) }} из 5 по {{ place.reviews_count }} отзывам.
+        </p>
+        <p>
+            {% if place.price_rub == 0 %}
+                Вход бесплатный.
+            {% else %}
+                Билет стоит {{ place.price_rub }} рублей.
+            {% endif %}
+            {% if place.is_24h %}
+                Место работает круглосуточно.
+            {% elif place.closed_monday %}
+                По понедельникам место закрыто.
+            {% else %}
+                Режим работы указан в карточке места.
+            {% endif %}
+            {% if place.has_online_tickets %}
+                Билет можно купить онлайн.
+            {% else %}
+                Информация об онлайн-продаже билетов не указана.
+            {% endif %}
+        </p>
+
+    </div>
+
+    <aside class="side-box">
+        <h2>План прогулки</h2>
+        <p>Добавьте место в список, чтобы посчитать общее время и стоимость билетов.</p>
+        {% if place.place_id in plan_ids %}
+            <a href="/plan" class="button button-full">Открыть мой план</a>
+        {% else %}
+            <form action="/plan/add/{{ place.place_id }}" method="post">
+                <button type="submit" class="button button-full">Добавить в план</button>
+            </form>
+        {% endif %}
+    </aside>
+</section>
+
+{% if similar %}
+<section class="section">
+    <div class="section-head">
+        <h2>Похожие места</h2>
+        <a href="/places?city={{ place.city }}&category={{ place.category }}" class="link-small">Все в категории →</a>
+    </div>
+    <div class="place-grid">
+        {% for place in similar %}
+            {% include "_place_card.html" %}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

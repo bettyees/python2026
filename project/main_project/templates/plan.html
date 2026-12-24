@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Мой план — Городской гид{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div>
+        <p class="label">Сохранённые места</p>
+        <h1>Мой план прогулки</h1>
+        <p class="lead">Здесь собраны места, которые вы добавили в план.</p>
+    </div>
+
+    {% if places %}
+    <div class="plan-totals">
+        <div><strong>{{ places|length }}</strong><span>мест</span></div>
+        <div><strong>{{ total_hours }} ч {{ left_minutes }} мин</strong><span>время</span></div>
+        <div><strong>{{ total_price }} ₽</strong><span>билеты</span></div>
+    </div>
+    {% endif %}
+</section>
+
+{% if places %}
+<section class="plan-list">
+    {% for place in places %}
+    <article class="plan-item">
+        <div class="plan-number">{{ loop.index }}</div>
+        <div class="plan-info">
+            <p class="place-city">{{ place.city }} · {{ place.category }}</p>
+            <h2><a href="/places/{{ place.place_id }}">{{ place.name }}</a></h2>
+            <p class="place-hours">{{ place.working_hours }}</p>
+            <p class="plan-meta">
+                {% if place.price_rub == 0 %}Бесплатно{% else %}{{ place.price_rub }} ₽{% endif %}
+                · {{ place.avg_visit_minutes }} мин
+                · рейтинг {{ "%.1f"|format(place.rating) }}
+            </p>
+        </div>
+        <div class="plan-actions">
+            <a href="/places/{{ place.place_id }}" class="link-small">Открыть</a>
+            <form action="/plan/remove/{{ place.place_id }}" method="post">
+                <button type="submit" class="link-small button-link">Убрать</button>
+            </form>
+        </div>
+    </article>
+    {% endfor %}
+</section>
+
+{% else %}
+<div class="empty-state">
+    <h2>План пока пуст</h2>
+    <p>Откройте каталог, выберите места и нажмите «В план».</p>
+    <a href="/places" class="button">Перейти к местам</a>
+</div>
+{% endif %}
+{% endblock %}

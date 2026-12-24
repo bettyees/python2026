@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Места — Городской гид{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div>
+        <p class="label">Каталог мест</p>
+        <h1>{% if filters.city %}{{ filters.city }}{% else %}Все города{% endif %}</h1>
+        <p class="lead">
+            {% if filters.city %}
+                Выберите место по категории, цене и рейтингу.
+            {% else %}
+                Используйте фильтры ниже, чтобы найти подходящие места.
+            {% endif %}
+        </p>
+    </div>
+    <div class="result-count">
+        <strong>{{ total_count }}</strong>
+        <span>найдено</span>
+    </div>
+</section>
+
+<section class="catalog">
+    <aside class="filters">
+        <div class="filters-head">
+            <h2>Фильтры</h2>
+            <a href="/places" class="link-small">Сбросить</a>
+        </div>
+
+        <form action="/places" method="get" class="filter-form">
+            <label class="field">
+                <span>Город</span>
+                <input name="city" list="catalog-city-list" value="{{ filters.city }}" placeholder="Все города" autocomplete="off">
+                <datalist id="catalog-city-list">
+                    {% for city in cities %}<option value="{{ city }}">{% endfor %}
+                </datalist>
+            </label>
+
+            <label class="field">
+                <span>Категория</span>
+                <select name="category">
+                    <option value="">Все категории</option>
+                    {% for category in categories %}
+                        <option value="{{ category }}" {% if filters.category == category %}selected{% endif %}>{{ category }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label class="field">
+                <span>Минимальный рейтинг</span>
+                <select name="min_rating">
+                    <option value="0" {% if filters.min_rating == 0 %}selected{% endif %}>Любой</option>
+                    <option value="4" {% if filters.min_rating == 4 %}selected{% endif %}>От 4,0</option>
+                    <option value="4.5" {% if filters.min_rating == 4.5 %}selected{% endif %}>От 4,5</option>
+                    <option value="4.8" {% if filters.min_rating == 4.8 %}selected{% endif %}>От 4,8</option>
+                </select>
+            </label>
+
+            <label class="field">
+                <span>Цена билета до</span>
+                <select name="max_price">
+                    <option value="" {% if filters.max_price is none %}selected{% endif %}>Любая цена</option>
+                    <option value="0" {% if filters.max_price == 0 %}selected{% endif %}>Только бесплатно</option>
+                    <option value="500" {% if filters.max_price == 500 %}selected{% endif %}>500 ₽</option>
+                    <option value="1000" {% if filters.max_price == 1000 %}selected{% endif %}>1 000 ₽</option>
+                    <option value="1500" {% if filters.max_price == 1500 %}selected{% endif %}>1 500 ₽</option>
+                    <option value="2000" {% if filters.max_price == 2000 %}selected{% endif %}>2 000 ₽</option>
+                    <option value="3000" {% if filters.max_price == 3000 %}selected{% endif %}>3 000 ₽</option>
+                </select>
+            </label>
+
+            <div class="checks">
+                <label class="check">
+                    <input type="checkbox" name="online" value="true" {% if filters.online %}checked{% endif %}>
+                    Есть онлайн-билет
+                </label>
+            </div>
+
+            <button type="submit" class="button button-full">Применить фильтры</button>
+        </form>
+    </aside>
+
+    <div class="catalog-results">
+        {% if is_truncated %}
+        <div class="notice">
+            Показаны первые {{ shown_count }} из {{ total_count }} мест. Выберите город, чтобы сократить список.
+        </div>
+        {% endif %}
+
+        {% if places %}
+        <div class="place-grid">
+            {% for place in places %}
+                {% include "_place_card.html" %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <h2>Ничего не найдено</h2>
+            <p>Попробуйте изменить город, цену или категорию.</p>
+            <a href="/places" class="button">Сбросить фильтры</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

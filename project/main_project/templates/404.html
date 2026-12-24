@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Страница не найдена — Городской гид{% endblock %}
+
+{% block content %}
+<section class="error-page">
+    <span class="error-code">404</span>
+    <h1>Страница не найдена</h1>
+    <p>{{ detail }}. Проверьте адрес или вернитесь на главную страницу.</p>
+    <div class="place-buttons">
+        <a href="/" class="button">На главную</a>
+        <a href="/places" class="button button-light">К списку мест</a>
+    </div>
+</section>
+{% endblock %}

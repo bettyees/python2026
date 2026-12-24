@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Городской гид — интересные места в городах{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Что посмотреть в незнакомом городе?</h1>
+    <p class="lead">
+        Введите название города и получите список мест, куда можно сходить.
+    </p>
+
+    <form class="search-form" action="/places" method="get">
+        <label for="city">Город</label>
+        <div class="search-row">
+            <input id="city" name="city" list="city-list" placeholder="Например, Казань" autocomplete="off">
+            <button type="submit" class="button">Найти места</button>
+        </div>
+        <datalist id="city-list">
+            {% for city in cities %}<option value="{{ city }}">{% endfor %}
+        </datalist>
+        <p class="hint">Или откройте <a href="/places">полный список мест</a> без выбора города.</p>
+    </form>
+</section>
+
+
+<section class="section">
+    <div class="section-head">
+        <h2>Города</h2>
+        <a href="/places" class="link-small">Все места →</a>
+    </div>
+
+    <div class="city-grid">
+        {% for city in city_cards[:8] %}
+        <a class="city-card" href="/places?city={{ city.city }}">
+            <strong>{{ city.city }}</strong>
+            <span>{{ city.places }} мест</span>
+            <small>Рейтинг {{ "%.1f"|format(city.rating) }} · бесплатно {{ city.free_percent }}%</small>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-head">
+        <h2>Категории</h2>
+        <span class="muted">В каждом городе есть все девять категорий</span>
+    </div>
+
+    <div class="category-list">
+        {% for category in category_cards %}
+        <a class="category-item" href="/places?category={{ category.category }}">
+            {{ category.category }} <span>{{ category.places }}</span>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-head">
+        <h2>Популярные места</h2>
+        <span class="muted">Рейтинг от 4,5 и больше 226 отзывов</span>
+    </div>
+
+    <div class="place-grid">
+        {% for place in popular %}
+            {% include "_place_card.html" %}
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

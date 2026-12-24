@@ -1,0 +1,31 @@
+<article class="place-card">
+    <div class="place-top">
+        <span class="category">{{ place.category }}</span>
+        <span class="rating">★ {{ "%.1f"|format(place.rating) }}</span>
+    </div>
+
+    <h3 class="place-title">
+        <a href="/places/{{ place.place_id }}">{{ place.name }}</a>
+    </h3>
+
+    <p class="place-city">{{ place.city }}</p>
+    <p class="place-hours">{{ place.working_hours }}</p>
+
+    <div class="place-bottom">
+        <strong class="place-price">
+            {% if place.price_rub == 0 %}Бесплатно{% else %}{{ place.price_rub }} ₽{% endif %}
+        </strong>
+        <span class="reviews">{{ place.reviews_count }} отзывов</span>
+    </div>
+
+    <div class="place-actions">
+        <a href="/places/{{ place.place_id }}" class="link-small">Подробнее</a>
+        {% if place.place_id in plan_ids %}
+            <a href="/plan" class="link-small">В плане</a>
+        {% else %}
+            <form action="/plan/add/{{ place.place_id }}" method="post">
+                <button type="submit" class="plan-button">В план</button>
+            </form>
+        {% endif %}
+    </div>
+</article>

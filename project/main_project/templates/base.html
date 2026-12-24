@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Городской гид{% endblock %}</title>
+    <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<header class="header">
+    <div class="container header-row">
+        <a href="/" class="logo">
+            Городской гид
+        </a>
+
+        <nav class="nav">
+            <a href="/places" class="{% if page == 'places' %}active{% endif %}">Места</a>
+            <a href="/plan" class="{% if page == 'plan' %}active{% endif %}">
+                Мой план
+                {% if plan_count > 0 %}<span class="nav-count">{{ plan_count }}</span>{% endif %}
+            </a>
+        </nav>
+    </div>
+</header>
+
+<main class="container page">
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+    <div class="container footer-row">
+        <div>
+            <strong>Городской гид</strong>
+        </div>
+        <div class="footer-links">
+            <a href="/places">Места</a>
+            <a href="/plan">Мой план</a>
+        </div>
+    </div>
+</footer>
+</body>
+</html>
